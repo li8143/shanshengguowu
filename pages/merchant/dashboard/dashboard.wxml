@@ -1,0 +1,199 @@
+<!--pages/merchant/dashboard/dashboard.wxml-->
+<view class="dashboard-page">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 自定义导航栏 -->
+  <view class="custom-navbar">
+    <view class="navbar-content">
+      <view class="navbar-left">
+        <image class="merchant-avatar" src="{{merchantInfo.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <view class="merchant-info">
+          <text class="merchant-name">{{merchantInfo.name || '商家'}}</text>
+          <text class="merchant-role">管理员</text>
+        </view>
+      </view>
+      <view class="navbar-right">
+        <view class="notification-btn" bindtap="onNotification">
+          <text class="notification-icon">🔔</text>
+          <view class="notification-badge" wx:if="{{notificationCount > 0}}">{{notificationCount > 99 ? '99+' : notificationCount}}</view>
+        </view>
+        <view class="settings-btn" bindtap="onSettings">
+          <text class="settings-icon">⚙️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 数据概览 -->
+  <view class="overview-section">
+    <view class="overview-header">
+      <text class="section-title">今日概览</text>
+      <text class="update-time">更新时间：{{updateTime}}</text>
+    </view>
+    
+    <view class="overview-cards">
+      <view class="overview-card" bindtap="onViewOrders">
+        <view class="card-icon orders">
+          <text class="icon">📋</text>
+        </view>
+        <view class="card-content">
+          <text class="card-number">{{todayData.orderCount}}</text>
+          <text class="card-label">今日订单</text>
+        </view>
+        <view class="card-trend {{todayData.orderTrend >= 0 ? 'up' : 'down'}}">
+          <text class="trend-icon">{{todayData.orderTrend >= 0 ? '↗' : '↘'}}</text>
+          <text class="trend-text">{{Math.abs(todayData.orderTrend)}}%</text>
+        </view>
+      </view>
+      
+      <view class="overview-card" bindtap="onViewSales">
+        <view class="card-icon sales">
+          <text class="icon">💰</text>
+        </view>
+        <view class="card-content">
+          <text class="card-number">¥{{todayData.salesAmount}}</text>
+          <text class="card-label">今日销售</text>
+        </view>
+        <view class="card-trend {{todayData.salesTrend >= 0 ? 'up' : 'down'}}">
+          <text class="trend-icon">{{todayData.salesTrend >= 0 ? '↗' : '↘'}}</text>
+          <text class="trend-text">{{Math.abs(todayData.salesTrend)}}%</text>
+        </view>
+      </view>
+      
+      <view class="overview-card" bindtap="onViewProducts">
+        <view class="card-icon products">
+          <text class="icon">📦</text>
+        </view>
+        <view class="card-content">
+          <text class="card-number">{{todayData.productCount}}</text>
+          <text class="card-label">商品总数</text>
+        </view>
+        <view class="card-status">
+          <text class="status-text">{{todayData.lowStockCount}}件库存不足</text>
+        </view>
+      </view>
+      
+      <view class="overview-card" bindtap="onViewCustomers">
+        <view class="card-icon customers">
+          <text class="icon">👥</text>
+        </view>
+        <view class="card-content">
+          <text class="card-number">{{todayData.customerCount}}</text>
+          <text class="card-label">新增客户</text>
+        </view>
+        <view class="card-trend {{todayData.customerTrend >= 0 ? 'up' : 'down'}}">
+          <text class="trend-icon">{{todayData.customerTrend >= 0 ? '↗' : '↘'}}</text>
+          <text class="trend-text">{{Math.abs(todayData.customerTrend)}}%</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 快捷操作 -->
+  <view class="quick-actions">
+    <view class="section-header">
+      <text class="section-title">快捷操作</text>
+    </view>
+    
+    <view class="actions-grid">
+      <view class="action-item" bindtap="onAddProduct">
+        <view class="action-icon add-product">
+          <text class="icon">➕</text>
+        </view>
+        <text class="action-label">添加商品</text>
+      </view>
+      <!-- 已移除：扫码入库 action-item -->
+      <view class="action-item" bindtap="onBatchShip">
+        <view class="action-icon ship">
+          <text class="icon">🚚</text>
+        </view>
+        <text class="action-label">批量发货</text>
+      </view>
+      
+      <view class="action-item" bindtap="onExportData">
+        <view class="action-icon export">
+          <text class="icon">📊</text>
+        </view>
+        <text class="action-label">导出数据</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 待处理事项 -->
+  <view class="pending-section">
+    <view class="section-header">
+      <text class="section-title">待处理事项</text>
+      <text class="view-all" bindtap="onViewAllPending">查看全部</text>
+    </view>
+    
+    <view class="pending-list">
+      <view class="pending-item" wx:for="{{pendingItems}}" wx:key="id" bindtap="onPendingItemTap" data-item="{{item}}">
+        <view class="pending-icon {{item.type}}">
+          <text class="icon">{{item.icon}}</text>
+        </view>
+        <view class="pending-content">
+          <text class="pending-title">{{item.title}}</text>
+          <text class="pending-desc">{{item.description}}</text>
+        </view>
+        <view class="pending-count">
+          <text class="count">{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-pending" wx:if="{{pendingItems.length === 0}}">
+      <text class="empty-icon">✅</text>
+      <text class="empty-text">暂无待处理事项</text>
+    </view>
+  </view>
+  
+  <!-- 销售趋势 -->
+  <view class="chart-section">
+    <view class="section-header">
+      <text class="section-title">销售趋势</text>
+      <view class="chart-tabs">
+        <text class="tab-item {{chartPeriod === 'week' ? 'active' : ''}}" bindtap="onChartPeriodChange" data-period="week">7天</text>
+        <text class="tab-item {{chartPeriod === 'month' ? 'active' : ''}}" bindtap="onChartPeriodChange" data-period="month">30天</text>
+      </view>
+    </view>
+    
+    <view class="chart-container">
+      <!-- 这里可以集成图表组件 -->
+      <view class="chart-placeholder">
+        <text class="placeholder-text">销售趋势图表</text>
+        <text class="placeholder-desc">显示{{chartPeriod === 'week' ? '7天' : '30天'}}的销售数据变化</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 底部导航 -->
+  <view class="bottom-navigation">
+    <view class="nav-item active" bindtap="onNavTap" data-page="dashboard">
+      <text class="nav-icon">🏠</text>
+      <text class="nav-label">首页</text>
+    </view>
+    <view class="nav-item" bindtap="onNavTap" data-page="orders">
+      <text class="nav-icon">📋</text>
+      <text class="nav-label">订单</text>
+      <view class="nav-badge" wx:if="{{pendingOrderCount > 0}}">{{pendingOrderCount}}</view>
+    </view>
+    <view class="nav-item" bindtap="onNavTap" data-page="products">
+      <text class="nav-icon">📦</text>
+      <text class="nav-label">商品</text>
+    </view>
+    <view class="nav-item" bindtap="onNavTap" data-page="profile">
+      <text class="nav-icon">👤</text>
+      <text class="nav-label">我的</text>
+    </view>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-overlay" wx:if="{{loading}}">
+  <view class="loading-content">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+</view>

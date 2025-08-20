@@ -1,0 +1,64 @@
+<!--pages/profile/profile.wxml-->
+<view class="profile-page">
+  <!-- 用户信息区域 -->
+  <view class="user-info" wx:if="{{userInfo}}">
+    <view class="avatar-section">
+      <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+    </view>
+    <view class="user-details">
+      <text class="nickname">{{userInfo.nickName || '用户'}}</text>
+      <text class="user-id">ID: {{userInfo.userId}}</text>
+    </view>
+  </view>
+  
+  <!-- 未登录状态 -->
+  <view class="login-prompt" wx:else>
+    <view class="prompt-content">
+      <text class="prompt-text">您还未登录</text>
+      <button class="login-btn" bindtap="onGoLogin">立即登录</button>
+    </view>
+  </view>
+  
+  <!-- 功能菜单 -->
+  <view class="menu-section" wx:if="{{userInfo}}">
+    <view class="menu-group">
+      <view class="menu-item" bindtap="onGoAddress">
+        <view class="menu-icon">📍</view>
+        <text class="menu-text">收货地址</text>
+        <view class="menu-arrow">></view>
+      </view>
+      <view class="menu-item" bindtap="onGoOrders">
+        <view class="menu-icon">📋</view>
+        <text class="menu-text">我的订单</text>
+        <view class="menu-arrow">></view>
+      </view>
+    </view>
+    
+    <view class="menu-group">
+      <view class="menu-item" bindtap="onContactService">
+        <view class="menu-icon">💬</view>
+        <text class="menu-text">联系客服</text>
+        <view class="menu-arrow">></view>
+      </view>
+      <view class="menu-item" bindtap="onAbout">
+        <view class="menu-icon">ℹ️</view>
+        <text class="menu-text">关于我们</text>
+        <view class="menu-arrow">></view>
+      </view>
+    </view>
+    
+    <!-- 退出登录按钮 -->
+    <view class="logout-section">
+      <button class="logout-btn" bindtap="onLogout">退出登录</button>
+    </view>
+  </view>
+  
+  <!-- 商家入口 -->
+  <view class="merchant-section">
+    <view class="merchant-entry" bindtap="onMerchantLogin">
+      <view class="merchant-icon">🏪</view>
+      <text class="merchant-text">商家入口</text>
+      <view class="merchant-arrow">></view>
+    </view>
+  </view>
+</view>

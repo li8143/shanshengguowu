@@ -1,0 +1,166 @@
+<!--pages/address/address.wxml-->
+<view class="address-page">
+  <!-- 地址列表 -->
+  <view class="address-list" wx:if="{{addressList.length > 0}}">
+    <view class="address-item" wx:for="{{addressList}}" wx:key="_id">
+      <!-- 选择模式下的选择框 -->
+      <view class="address-select" wx:if="{{selectMode}}" bindtap="onSelectAddress" data-address="{{item}}">
+        <view class="select-icon {{selectedId === item._id ? 'selected' : ''}}"></view>
+      </view>
+      
+      <!-- 地址信息 -->
+      <view class="address-info" bindtap="onEditAddress" data-id="{{item._id}}">
+        <view class="address-header">
+          <view class="contact-info">
+            <text class="name">{{item.name}}</text>
+            <text class="phone">{{item.phone}}</text>
+          </view>
+          <view class="default-tag" wx:if="{{item.isDefault}}">默认</view>
+        </view>
+        
+        <view class="address-detail">
+          <text class="full-address">{{item.province}} {{item.city}} {{item.district}} {{item.detail}}</text>
+        </view>
+        
+        <view class="address-tags" wx:if="{{item.tag}}">
+          <text class="tag">{{item.tag}}</text>
+        </view>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="address-actions" wx:if="{{!selectMode}}">
+        <view class="action-btn edit" bindtap="onEditAddress" data-id="{{item._id}}">
+          编辑
+        </view>
+        <view class="action-btn delete" bindtap="onDeleteAddress" data-id="{{item._id}}">
+          删除
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{addressList.length === 0 && !loading}}">
+    <image class="empty-icon" src="/images/empty-address.png" mode="aspectFit"></image>
+    <text class="empty-text">暂无收货地址</text>
+    <text class="empty-desc">添加收货地址，享受便捷配送服务</text>
+  </view>
+  
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+  
+  <!-- 底部添加按钮 -->
+  <view class="bottom-actions">
+    <view class="add-btn" bindtap="onAddAddress">
+      <text class="add-icon">+</text>
+      <text class="add-text">新增收货地址</text>
+    </view>
+  </view>
+</view>
+
+<!-- 地址编辑弹窗 -->
+<view class="address-modal" wx:if="{{showModal}}">
+  <view class="modal-mask" bindtap="onCloseModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">{{editMode ? '编辑地址' : '新增地址'}}</text>
+      <view class="close-btn" bindtap="onCloseModal">×</view>
+    </view>
+    
+    <view class="modal-body">
+      <view class="form-group">
+        <text class="label">收货人</text>
+        <input class="input" placeholder="请输入收货人姓名" value="{{formData.name}}" bindinput="onInputChange" data-field="name" maxlength="20" />
+      </view>
+      
+      <view class="form-group">
+        <text class="label">手机号</text>
+        <input class="input" placeholder="请输入手机号" value="{{formData.phone}}" bindinput="onInputChange" data-field="phone" type="number" maxlength="11" />
+      </view>
+      
+      <view class="form-group">
+        <text class="label">所在地区</text>
+        <view class="region-picker" bindtap="onRegionChange">
+          <text class="region-text {{formData.province ? '' : 'placeholder'}}">{{formData.province && formData.city && formData.district ? formData.province + ' ' + formData.city + ' ' + formData.district : '请选择省市区'}}</text>
+          <text class="arrow">></text>
+        </view>
+        <picker mode="region" bindchange="onRegionPick" value="{{[formData.province, formData.city, formData.district]}}">
+          <view class="picker-trigger"></view>
+        </picker>
+      </view>
+      
+      <view class="form-group">
+        <text class="label">详细地址</text>
+        <textarea class="textarea" placeholder="请输入详细地址（如街道、门牌号等）" value="{{formData.detail}}" bindinput="onInputChange" data-field="detail" maxlength="100" auto-height />
+      </view>
+      
+      <view class="form-group">
+        <text class="label">地址标签</text>
+        <view class="tag-list">
+          <view class="tag-item {{formData.tag === '家' ? 'active' : ''}}" bindtap="onTagSelect" data-tag="家">家</view>
+          <view class="tag-item {{formData.tag === '公司' ? 'active' : ''}}" bindtap="onTagSelect" data-tag="公司">公司</view>
+          <view class="tag-item {{formData.tag === '学校' ? 'active' : ''}}" bindtap="onTagSelect" data-tag="学校">学校</view>
+          <view class="tag-item custom {{formData.tag && !['家', '公司', '学校'].includes(formData.tag) ? 'active' : ''}}" bindtap="onCustomTag">
+            {{customTag || '自定义'}}
+          </view>
+        </view>
+      </view>
+      
+      <view class="form-group switch-group">
+        <text class="label">设为默认地址</text>
+        <switch class="switch" checked="{{formData.isDefault}}" bindchange="onDefaultChange" color="#07C160" />
+      </view>
+      
+      <!-- 地图选择 -->
+      <view class="form-group map-group">
+        <text class="label">地图定位</text>
+        <view class="map-container">
+          <map class="map" 
+               longitude="{{formData.longitude}}" 
+               latitude="{{formData.latitude}}" 
+               markers="{{markers}}"
+               bindmarkertap="onMarkerTap"
+               bindtap="onMapTap"
+               show-location="{{true}}"
+               scale="16">
+          </map>
+          <view class="map-actions">
+            <view class="map-btn" bindtap="onGetLocation">
+              <text class="btn-icon">📍</text>
+              <text class="btn-text">定位</text>
+            </view>
+            <view class="map-btn" bindtap="onChooseLocation">
+              <text class="btn-icon">🗺️</text>
+              <text class="btn-text">选择</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <view class="btn cancel" bindtap="onCloseModal">取消</view>
+      <view class="btn confirm" bindtap="onSaveAddress">保存</view>
+    </view>
+  </view>
+</view>
+
+<!-- 自定义标签输入弹窗 -->
+<view class="tag-modal" wx:if="{{showTagModal}}">
+  <view class="modal-mask" bindtap="onCloseTagModal"></view>
+  <view class="tag-modal-content">
+    <view class="tag-modal-header">
+      <text class="tag-modal-title">自定义标签</text>
+    </view>
+    <view class="tag-modal-body">
+      <input class="tag-input" placeholder="请输入标签名称" value="{{customTagInput}}" bindinput="onCustomTagInput" maxlength="10" focus="{{true}}" />
+    </view>
+    <view class="tag-modal-footer">
+      <view class="tag-btn cancel" bindtap="onCloseTagModal">取消</view>
+      <view class="tag-btn confirm" bindtap="onConfirmCustomTag">确定</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,153 @@
+<!--pages/cart/cart.wxml-->
+<view class="container">
+  <!-- 购物车列表 -->
+  <view class="cart-list" wx:if="{{cartList.length > 0}}">
+    <view class="cart-item" wx:for="{{cartList}}" wx:key="index">
+      <!-- 选择框 -->
+      <view class="item-checkbox" bindtap="onItemSelect" data-index="{{index}}">
+        <icon type="{{item.selected ? 'success' : 'circle'}}" 
+              size="20" 
+              color="{{item.selected ? '#07C160' : '#ccc'}}"></icon>
+      </view>
+      
+      <!-- 商品信息 -->
+      <view class="item-content">
+        <image src="{{item.images[0]}}" mode="aspectFill" class="item-image" 
+               bindtap="onGoodsDetail" data-id="{{item._id}}" />
+        
+        <view class="item-info">
+          <text class="item-name">{{item.name}}</text>
+          
+          <!-- 配送方式 -->
+          <view class="delivery-info">
+            <text class="delivery-label">配送：</text>
+            <picker mode="selector" 
+                    range="{{item.deliveryMethods}}" 
+                    range-key="label"
+                    value="{{item.selectedDeliveryIndex}}"
+                    bindchange="onDeliveryChange" 
+                    data-index="{{index}}">
+              <view class="delivery-picker">
+                <text class="delivery-text">{{item.selectedDeliveryLabel}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+          
+          <!-- 收货地址（快递时显示） -->
+          <view class="address-info" wx:if="{{item.selectedDelivery === 'express'}}">
+            <text class="address-label">地址：</text>
+            <view class="address-content" bindtap="onAddressSelect" data-index="{{index}}">
+              <text class="address-text" wx:if="{{item.selectedAddress}}">
+                {{item.selectedAddress.name}} {{item.selectedAddress.phone}}
+              </text>
+              <text class="address-placeholder" wx:else>请选择收货地址</text>
+              <text class="address-arrow">></text>
+            </view>
+          </view>
+          
+          <!-- 价格和数量 -->
+          <view class="item-bottom">
+            <text class="item-price">¥{{item.price}}</text>
+            
+            <view class="quantity-controls">
+              <button class="quantity-btn" 
+                      bindtap="onQuantityChange" 
+                      data-index="{{index}}" 
+                      data-type="minus"
+                      disabled="{{item.quantity <= 1}}">
+                -
+              </button>
+              <input class="quantity-input" 
+                     type="number" 
+                     value="{{item.quantity}}"
+                     bindinput="onQuantityInput" 
+                     data-index="{{index}}" />
+              <button class="quantity-btn" 
+                      bindtap="onQuantityChange" 
+                      data-index="{{index}}" 
+                      data-type="plus"
+                      disabled="{{item.quantity >= item.stock}}">
+                +
+              </button>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 删除按钮 -->
+        <view class="item-delete" bindtap="onItemDelete" data-index="{{index}}">
+          <icon type="clear" size="20" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空购物车 -->
+  <view class="empty-cart" wx:else>
+    <text class="empty-icon">🛒</text>
+    <text class="empty-text">购物车是空的</text>
+    <button class="go-shopping-btn" bindtap="onGoShopping">去逛逛</button>
+  </view>
+</view>
+
+<!-- 底部结算栏 -->
+<view class="bottom-bar" wx:if="{{cartList.length > 0}}">
+  <view class="bar-left">
+    <view class="select-all" bindtap="onSelectAll">
+      <icon type="{{isAllSelected ? 'success' : 'circle'}}" 
+            size="20" 
+            color="{{isAllSelected ? '#07C160' : '#ccc'}}"></icon>
+      <text class="select-all-text">全选</text>
+    </view>
+    
+    <view class="total-info">
+      <text class="total-label">合计：</text>
+      <text class="total-price">¥{{totalPrice}}</text>
+    </view>
+  </view>
+  
+  <view class="bar-right">
+    <button class="checkout-btn" 
+            bindtap="onCheckout" 
+            disabled="{{selectedCount === 0}}">
+      结算({{selectedCount}})
+    </button>
+  </view>
+</view>
+
+<!-- 地址选择弹窗 -->
+<view class="address-modal" wx:if="{{showAddressModal}}">
+  <view class="modal-mask" bindtap="onCloseAddressModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">选择收货地址</text>
+      <view class="modal-close" bindtap="onCloseAddressModal">
+        <icon type="clear" size="20" color="#999"></icon>
+      </view>
+    </view>
+    
+    <scroll-view class="address-list" scroll-y="true">
+      <view class="address-item" 
+            wx:for="{{addressList}}" 
+            wx:key="id"
+            bindtap="onAddressConfirm" 
+            data-address="{{item}}">
+        <view class="address-detail">
+          <text class="address-name">{{item.name}} {{item.phone}}</text>
+          <text class="address-text">{{item.province}}{{item.city}}{{item.district}}{{item.detail}}</text>
+        </view>
+        <view class="address-default" wx:if="{{item.isDefault}}">
+          <text>默认</text>
+        </view>
+      </view>
+      
+      <view class="address-empty" wx:if="{{addressList.length === 0}}">
+        <text>暂无收货地址</text>
+      </view>
+    </scroll-view>
+    
+    <view class="modal-footer">
+      <button class="add-address-btn" bindtap="onAddAddress">新增地址</button>
+    </view>
+  </view>
+</view>

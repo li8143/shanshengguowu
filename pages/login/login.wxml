@@ -1,0 +1,105 @@
+<!--pages/login/login.wxml-->
+<view class="container">
+  <!-- Logo区域 -->
+  <view class="logo-section">
+    <image src="https://via.placeholder.com/200x200/07C160/FFFFFF?text=山生果物" class="logo" mode="aspectFit" />
+    <text class="app-name">山生果物</text>
+    <text class="app-slogan">新鲜水果，健康生活</text>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="login-form">
+    <!-- 手机号登录 -->
+    <view class="form-content">
+      <view class="form-title">
+        <text>手机号快速登录</text>
+      </view>
+      
+      <view class="input-group">
+        <view class="input-wrapper">
+          <view class="input-icon">
+            <icon type="success" size="20" color="#07C160"></icon>
+          </view>
+          <input class="form-input" 
+                 type="number" 
+                 placeholder="请输入手机号" 
+                 value="{{phoneNumber}}"
+                 bindinput="onPhoneInput" 
+                 maxlength="11" />
+        </view>
+      </view>
+      
+      <view class="input-group">
+        <view class="input-wrapper code-wrapper">
+          <view class="input-icon">
+            <icon type="info" size="20" color="#07C160"></icon>
+          </view>
+          <input class="form-input" 
+                 type="number" 
+                 placeholder="请输入验证码" 
+                 value="{{verifyCode}}"
+                 bindinput="onCodeInput" 
+                 maxlength="6" />
+          <button class="code-btn" 
+                  bindtap="onSendCode" 
+                  disabled="{{!canSendCode || codeCountdown > 0}}">
+            {{codeCountdown > 0 ? codeCountdown + 's' : '获取验证码'}}
+          </button>
+        </view>
+      </view>
+
+      <!-- 登录按钮 -->
+      <button class="login-btn" 
+              bindtap="onLogin" 
+              disabled="{{!canLogin}}" 
+              loading="{{loginLoading}}">
+        登录
+      </button>
+    </view>
+
+    <!-- 分割线 -->
+    <view class="divider">
+      <view class="divider-line"></view>
+      <text class="divider-text">或</text>
+      <view class="divider-line"></view>
+    </view>
+
+    <!-- 微信快速登录 -->
+    <view class="wechat-login">
+      <button class="wechat-btn" 
+              open-type="getUserInfo" 
+              bindgetuserinfo="onWechatLogin">
+        <icon type="success" size="24" color="#07C160"></icon>
+        <text>微信快速登录</text>
+      </button>
+    </view>
+
+    <!-- 商家入口 - 按钮样式 -->
+    <view class="merchant-login">
+      <button class="merchant-btn" 
+              bindtap="onMerchantLogin">
+        <icon type="info" size="24" color="#666"></icon>
+        <text>商家入口</text>
+      </button>
+    </view>
+
+    <!-- 用户协议 - 移到最下方 -->
+    <view class="agreement">
+      <view class="agreement-checkbox" bindtap="onAgreementToggle">
+        <icon type="{{agreedToTerms ? 'success' : 'circle'}}" 
+              size="16" 
+              color="{{agreedToTerms ? '#07C160' : '#ccc'}}"></icon>
+        <text class="agreement-text">
+          我已阅读并同意<text class="agreement-link" bindtap="onShowTerms">《用户协议》</text>和<text class="agreement-link" bindtap="onShowPrivacy">《隐私政策》</text>
+        </text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 加载遮罩 -->
+<view class="loading-mask" wx:if="{{loginLoading}}">
+  <view class="loading-content">
+    <text>登录中...</text>
+  </view>
+</view>

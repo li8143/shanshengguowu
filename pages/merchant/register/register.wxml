@@ -1,0 +1,126 @@
+<!--pages/merchant/register/register.wxml-->
+<view class="register-page">
+  <view class="header">
+    <text class="title">商家入驻申请</text>
+    <text class="subtitle">请填写真实信息，我们将在3-5个工作日内完成审核</text>
+  </view>
+  
+  <view class="form-container">
+    <!-- 基本信息 -->
+    <view class="section">
+      <view class="section-title">基本信息</view>
+      
+      <view class="form-item">
+        <text class="label">公司名称 *</text>
+        <input class="input" 
+               placeholder="请输入公司全称" 
+               value="{{formData.companyName}}"
+               bindinput="onInputChange"
+               data-field="companyName" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">联系人 *</text>
+        <input class="input" 
+               placeholder="请输入联系人姓名" 
+               value="{{formData.contactName}}"
+               bindinput="onInputChange"
+               data-field="contactName" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">联系电话 *</text>
+        <input class="input" 
+               type="number"
+               placeholder="请输入手机号码" 
+               value="{{formData.phone}}"
+               bindinput="onInputChange"
+               data-field="phone" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">邮箱地址 *</text>
+        <input class="input" 
+               placeholder="请输入邮箱地址" 
+               value="{{formData.email}}"
+               bindinput="onInputChange"
+               data-field="email" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">营业执照号 *</text>
+        <input class="input" 
+               placeholder="请输入营业执照注册号" 
+               value="{{formData.businessLicense}}"
+               bindinput="onInputChange"
+               data-field="businessLicense" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">经营地址 *</text>
+        <textarea class="textarea" 
+                  placeholder="请输入详细经营地址" 
+                  value="{{formData.address}}"
+                  bindinput="onInputChange"
+                  data-field="address"></textarea>
+      </view>
+      
+      <view class="form-item">
+        <text class="label">经营描述</text>
+        <textarea class="textarea" 
+                  placeholder="请简要描述您的经营范围和特色" 
+                  value="{{formData.description}}"
+                  bindinput="onInputChange"
+                  data-field="description"></textarea>
+      </view>
+    </view>
+    
+    <!-- 资质材料 -->
+    <view class="section">
+      <view class="section-title">资质材料</view>
+      
+      <view class="upload-section">
+        <text class="upload-label">营业执照 *</text>
+        <view class="upload-grid">
+          <view class="image-item" wx:for="{{licenseImages}}" wx:key="index">
+            <image class="image" src="{{item}}" mode="aspectFill"></image>
+            <view class="delete-btn" 
+                  bindtap="onDeleteImage" 
+                  data-type="license" 
+                  data-index="{{index}}">×</view>
+          </view>
+          <view class="upload-btn" bindtap="onUploadLicense" wx:if="{{licenseImages.length < 3}}">
+            <text class="upload-icon">+</text>
+            <text class="upload-text">上传营业执照</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="upload-section">
+        <text class="upload-label">身份证 *</text>
+        <view class="upload-grid">
+          <view class="image-item" wx:for="{{idCardImages}}" wx:key="index">
+            <image class="image" src="{{item}}" mode="aspectFill"></image>
+            <view class="delete-btn" 
+                  bindtap="onDeleteImage" 
+                  data-type="idcard" 
+                  data-index="{{index}}">×</view>
+          </view>
+          <view class="upload-btn" bindtap="onUploadIdCard" wx:if="{{idCardImages.length < 2}}">
+            <text class="upload-icon">+</text>
+            <text class="upload-text">上传身份证</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <view class="submit-section">
+    <button class="submit-btn" 
+            bindtap="onSubmit" 
+            disabled="{{!canSubmit}}" 
+            loading="{{loading}}">
+      提交申请
+    </button>
+  </view>
+</view>

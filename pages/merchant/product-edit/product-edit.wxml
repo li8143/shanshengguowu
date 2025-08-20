@@ -1,0 +1,210 @@
+<!--pages/merchant/product-edit/product-edit.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-title">
+    {{mode === 'add' ? '添加商品' : '编辑商品'}}
+  </view>
+
+  <!-- 表单内容 -->
+  <view class="form-container">
+    <!-- 商品名称 -->
+    <view class="form-item">
+      <view class="form-label required">商品名称</view>
+      <input 
+        class="form-input" 
+        placeholder="请输入商品名称"
+        value="{{form.name}}"
+        data-field="name"
+        bindinput="onInputChange"
+        maxlength="50"
+      />
+    </view>
+
+    <!-- 商品描述 -->
+    <view class="form-item">
+      <view class="form-label">商品描述</view>
+      <textarea 
+        class="form-textarea" 
+        placeholder="请输入商品描述"
+        value="{{form.description}}"
+        data-field="description"
+        bindinput="onInputChange"
+        maxlength="500"
+        show-confirm-bar="{{false}}"
+      ></textarea>
+    </view>
+
+    <!-- 价格信息 -->
+    <view class="form-section">
+      <view class="section-title">价格信息</view>
+      
+      <view class="form-row">
+        <view class="form-item half">
+          <view class="form-label required">售价（元）</view>
+          <input 
+            class="form-input" 
+            placeholder="0.00"
+            value="{{form.price}}"
+            data-field="price"
+            bindinput="onNumberInput"
+            type="digit"
+          />
+        </view>
+        
+        <view class="form-item half">
+          <view class="form-label">原价（元）</view>
+          <input 
+            class="form-input" 
+            placeholder="0.00"
+            value="{{form.originalPrice}}"
+            data-field="originalPrice"
+            bindinput="onNumberInput"
+            type="digit"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 库存信息 -->
+    <view class="form-item">
+      <view class="form-label required">库存数量</view>
+      <input 
+        class="form-input" 
+        placeholder="请输入库存数量"
+        value="{{form.stock}}"
+        data-field="stock"
+        bindinput="onNumberInput"
+        type="number"
+      />
+    </view>
+
+    <!-- 商品分类 -->
+    <view class="form-item">
+      <view class="form-label required">商品分类</view>
+      <view class="category-selector" bindtap="openCategoryPicker">
+        <text class="{{form.categoryName ? 'selected' : 'placeholder'}}">
+          {{form.categoryName || '请选择商品分类'}}
+        </text>
+        <text class="iconfont icon-arrow-right"></text>
+      </view>
+    </view>
+
+    <!-- 商品图片 -->
+    <view class="form-section">
+      <view class="section-title">商品图片</view>
+      <view class="image-grid">
+        <!-- 已上传的图片 -->
+        <view 
+          class="image-item" 
+          wx:for="{{form.images}}"
+          wx:key="*this"
+        >
+          <image 
+            src="{{item}}" 
+            mode="aspectFill"
+            bindtap="onPreviewImage"
+            data-index="{{index}}"
+          ></image>
+          
+          <!-- 封面标识 -->
+          <view class="cover-badge" wx:if="{{index === 0}}">封面</view>
+          
+          <!-- 图片操作 -->
+          <view class="image-actions">
+            <view 
+              class="action-btn set-cover" 
+              wx:if="{{index !== 0}}"
+              bindtap="onSetCover"
+              data-index="{{index}}"
+            >
+              <text class="iconfont icon-star"></text>
+            </view>
+            <view 
+              class="action-btn delete" 
+              bindtap="onDeleteImage"
+              data-index="{{index}}"
+            >
+              <text class="iconfont icon-close"></text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 上传按钮 -->
+        <view 
+          class="upload-btn" 
+          wx:if="{{form.images.length < maxImages}}"
+          bindtap="onChooseImages"
+        >
+          <text class="iconfont icon-plus"></text>
+          <text class="upload-text">添加图片</text>
+          <text class="upload-count">{{form.images.length}}/{{maxImages}}</text>
+        </view>
+        
+        <!-- 上传中状态 -->
+        <view class="uploading-item" wx:if="{{uploadingCount > 0}}">
+          <view class="loading-spinner"></view>
+          <text class="uploading-text">上传中...</text>
+        </view>
+      </view>
+      
+      <view class="image-tips">
+        <text>• 第一张图片将作为商品封面</text>
+        <text>• 建议上传正方形图片，最多{{maxImages}}张</text>
+        <text>• 支持jpg、png格式，单张图片不超过10MB</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <view class="action-btn cancel" bindtap="onCancel">
+      取消
+    </view>
+    <view 
+      class="action-btn save {{loading ? 'loading' : ''}}" 
+      bindtap="onSave"
+    >
+      {{loading ? '保存中...' : (mode === 'add' ? '添加商品' : '保存修改')}}
+    </view>
+  </view>
+
+  <!-- 分类选择弹窗 -->
+  <view class="category-modal" wx:if="{{showCategoryPicker}}">
+    <view class="modal-mask" bindtap="closeCategoryPicker"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">选择分类</text>
+        <view class="modal-close" bindtap="closeCategoryPicker">
+          <text class="iconfont icon-close"></text>
+        </view>
+      </view>
+      
+      <view class="modal-search">
+        <input 
+          class="search-input" 
+          placeholder="搜索分类"
+          value="{{categorySearchKeyword}}"
+          bindinput="onCategorySearchInput"
+        />
+      </view>
+      
+      <view class="category-list">
+        <view 
+          class="category-item {{item._id === form.category ? 'selected' : ''}}"
+          wx:for="{{filteredCategories}}"
+          wx:key="_id"
+          bindtap="onCategorySelect"
+          data-id="{{item._id}}"
+          data-name="{{item.name}}"
+        >
+          <text class="category-name">{{item.name}}</text>
+          <text class="iconfont icon-check" wx:if="{{item._id === form.category}}"></text>
+        </view>
+        
+        <view class="empty-state" wx:if="{{filteredCategories.length === 0}}">
+          <text>未找到相关分类</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

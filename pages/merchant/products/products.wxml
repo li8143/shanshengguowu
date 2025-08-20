@@ -1,0 +1,134 @@
+<!--pages/merchant/products/products.wxml-->
+<view class="container">
+  <!-- 顶部搜索栏 -->
+  <view class="header" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="search-bar">
+      <view class="search-input-wrapper" wx:if="{{showSearch}}">
+        <input 
+          class="search-input" 
+          placeholder="搜索商品名称" 
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          focus="{{showSearch}}"
+        />
+        <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="onClearSearch">
+          <text class="iconfont icon-close"></text>
+        </view>
+      </view>
+      <view class="search-actions">
+        <view class="search-btn" bindtap="onToggleSearch">
+          <text class="iconfont {{showSearch ? 'icon-close' : 'icon-search'}}"></text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="content">
+    <!-- 加载状态 -->
+    <view class="loading-wrapper" wx:if="{{loading && products.length === 0}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && filteredProducts.length === 0}}">
+      <view class="empty-icon">
+        <text class="iconfont icon-box"></text>
+      </view>
+      <text class="empty-text">
+        {{searchKeyword ? '未找到相关商品' : '暂无商品'}}
+      </text>
+      <view class="empty-action" wx:if="{{!searchKeyword}}" bindtap="onAddProduct">
+        <text>添加第一个商品</text>
+      </view>
+    </view>
+
+    <!-- 商品卡片列表 -->
+    <view class="product-list" wx:if="{{filteredProducts.length > 0}}">
+      <view 
+        class="product-card" 
+        wx:for="{{filteredProducts}}"
+        wx:key="_id"
+        bindtap="onProductDetail"
+        data-id="{{item._id}}"
+      >
+        <!-- 商品图片 -->
+        <view class="product-image">
+          <image 
+            src="{{item.images && item.images.length > 0 ? item.images[0] : '/images/placeholder.png'}}" 
+            mode="aspectFill"
+          ></image>
+          <view class="status-badge {{item.status === 'active' ? 'active' : 'inactive'}}">
+            {{item.status === 'active' ? '在售' : '下架'}}
+          </view>
+        </view>
+
+        <!-- 商品信息 -->
+        <view class="product-info">
+          <view class="product-name">{{item.name}}</view>
+          <view class="product-desc">{{item.description || '暂无描述'}}</view>
+          
+          <view class="product-meta">
+            <view class="price-info">
+              <text class="price">¥{{item.price}}</text>
+              <text class="original-price" wx:if="{{item.originalPrice && item.originalPrice > item.price}}">¥{{item.originalPrice}}</text>
+            </view>
+            
+            <view class="stock-info">
+              <text class="stock-label">库存:</text>
+              <text class="stock-value {{item.stock <= 0 ? 'out-of-stock' : item.stock <= 10 ? 'low-stock' : 'in-stock'}}">
+                {{item.stock}}
+              </text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="product-actions" catchtap="true">
+          <view 
+            class="action-btn edit-btn" 
+            bindtap="onEditProduct"
+            data-id="{{item._id}}"
+          >
+            <text class="iconfont icon-edit"></text>
+            <text>编辑</text>
+          </view>
+          
+          <view 
+            class="action-btn status-btn {{item.status === 'active' ? 'active' : 'inactive'}}" 
+            bindtap="onToggleStatus"
+            data-id="{{item._id}}"
+            data-status="{{item.status}}"
+          >
+            <text class="iconfont {{item.status === 'active' ? 'icon-eye-off' : 'icon-eye'}}"></text>
+            <text>{{item.status === 'active' ? '下架' : '上架'}}</text>
+          </view>
+          
+          <view 
+            class="action-btn delete-btn" 
+            bindtap="onDeleteProduct"
+            data-id="{{item._id}}"
+            data-name="{{item.name}}"
+          >
+            <text class="iconfont icon-delete"></text>
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{filteredProducts.length > 0}}">
+      <view class="loading-spinner" wx:if="{{loading}}"></view>
+      <text class="load-more-text">
+        {{loading ? '加载中...' : hasMore ? '上拉加载更多' : '没有更多了'}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 底部浮动添加按钮 -->
+  <view class="fab" bindtap="onAddProduct">
+    <text class="iconfont icon-plus"></text>
+  </view>
+</view>

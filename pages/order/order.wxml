@@ -1,0 +1,174 @@
+<!--pages/order/order.wxml-->
+<view class="container">
+  <!-- 订单状态筛选 -->
+  <view class="order-tabs">
+    <scroll-view scroll-x="true" class="tabs-scroll">
+      <view class="tab-item {{currentStatus === item.value ? 'active' : ''}}" 
+            wx:for="{{statusTabs}}" 
+            wx:key="value"
+            bindtap="onStatusChange" 
+            data-status="{{item.value}}">
+        <text class="tab-text">{{item.label}}</text>
+        <view class="tab-badge" wx:if="{{item.count > 0}}">{{item.count}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-list" wx:if="{{orderList.length > 0}}">
+    <view class="order-item" wx:for="{{orderList}}" wx:key="_id">
+      <!-- 订单头部 -->
+      <view class="order-header">
+        <view class="order-info">
+          <text class="order-number">订单号：{{item.orderNumber}}</text>
+          <text class="order-time">{{item.createTime}}</text>
+        </view>
+        <view class="order-status {{item.status}}">
+          <text>{{item.statusText}}</text>
+        </view>
+      </view>
+
+      <!-- 商品列表 -->
+      <view class="goods-list">
+        <view class="goods-item" 
+              wx:for="{{item.goods}}" 
+              wx:key="goodsId" 
+              wx:for-item="goods"
+              bindtap="onGoodsDetail" 
+              data-id="{{goods.goodsId}}">
+          <image src="{{goods.image}}" mode="aspectFill" class="goods-image" />
+          <view class="goods-info">
+            <text class="goods-name">{{goods.name}}</text>
+            <view class="goods-meta">
+              <text class="goods-spec">{{goods.selectedDeliveryLabel}}</text>
+              <text class="goods-quantity">x{{goods.quantity}}</text>
+            </view>
+            <text class="goods-price">¥{{goods.price}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 配送信息 -->
+      <view class="delivery-info" wx:if="{{item.deliveryInfo}}">
+        <view class="delivery-item" wx:if="{{item.deliveryInfo.type === 'express'}}">
+          <text class="delivery-label">收货地址：</text>
+          <text class="delivery-text">{{item.deliveryInfo.address}}</text>
+        </view>
+        <view class="delivery-item" wx:if="{{item.deliveryInfo.type === 'pickup'}}">
+          <text class="delivery-label">自提地址：</text>
+          <text class="delivery-text">{{item.deliveryInfo.pickupAddress}}</text>
+        </view>
+        <view class="delivery-item" wx:if="{{item.deliveryInfo.trackingNumber}}">
+          <text class="delivery-label">快递单号：</text>
+          <text class="delivery-text tracking">{{item.deliveryInfo.trackingNumber}}</text>
+        </view>
+      </view>
+
+      <!-- 订单金额 -->
+      <view class="order-amount">
+        <view class="amount-detail">
+          <text class="amount-label">商品金额：</text>
+          <text class="amount-value">¥{{item.goodsAmount}}</text>
+        </view>
+        <view class="amount-detail" wx:if="{{item.deliveryFee > 0}}">
+          <text class="amount-label">配送费：</text>
+          <text class="amount-value">¥{{item.deliveryFee}}</text>
+        </view>
+        <view class="amount-total">
+          <text class="total-label">实付款：</text>
+          <text class="total-value">¥{{item.totalAmount}}</text>
+        </view>
+      </view>
+
+      <!-- 订单操作 -->
+      <view class="order-actions">
+        <button class="action-btn secondary" 
+                wx:if="{{item.status === 'pending' || item.status === 'paid'}}" 
+                bindtap="onCancelOrder" 
+                data-id="{{item._id}}">
+          取消订单
+        </button>
+        
+        <button class="action-btn secondary" 
+                wx:if="{{item.status === 'unpaid'}}" 
+                bindtap="onDeleteOrder" 
+                data-id="{{item._id}}">
+          删除订单
+        </button>
+        
+        <button class="action-btn primary" 
+                wx:if="{{item.status === 'unpaid'}}" 
+                bindtap="onPayOrder" 
+                data-id="{{item._id}}">
+          立即支付
+        </button>
+        
+        <button class="action-btn primary" 
+                wx:if="{{item.status === 'shipped'}}" 
+                bindtap="onConfirmReceive" 
+                data-id="{{item._id}}">
+          确认收货
+        </button>
+        
+        <button class="action-btn secondary" 
+                wx:if="{{item.status === 'completed'}}" 
+                bindtap="onOrderAgain" 
+                data-order="{{item}}">
+          再次购买
+        </button>
+        
+        <button class="action-btn secondary" 
+                bindtap="onOrderDetail" 
+                data-id="{{item._id}}">
+          查看详情
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-orders" wx:else>
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">{{emptyText}}</text>
+    <button class="go-shopping-btn" bindtap="onGoShopping">去逛逛</button>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>
+
+<!-- 取消订单弹窗 -->
+<view class="cancel-modal" wx:if="{{showCancelModal}}">
+  <view class="modal-mask" bindtap="onCloseCancelModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">取消订单</text>
+    </view>
+    
+    <view class="cancel-reasons">
+      <view class="reason-item" 
+            wx:for="{{cancelReasons}}" 
+            wx:key="value"
+            bindtap="onReasonSelect" 
+            data-value="{{item.value}}">
+        <view class="reason-radio">
+          <icon type="{{selectedReason === item.value ? 'success' : 'circle'}}" 
+                size="16" 
+                color="{{selectedReason === item.value ? '#07C160' : '#ccc'}}"></icon>
+        </view>
+        <text class="reason-text">{{item.label}}</text>
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="modal-btn cancel" bindtap="onCloseCancelModal">取消</button>
+      <button class="modal-btn confirm" 
+              bindtap="onConfirmCancel" 
+              disabled="{{!selectedReason}}">
+        确认取消
+      </button>
+    </view>
+  </view>
+</view>

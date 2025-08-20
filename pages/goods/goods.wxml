@@ -1,0 +1,118 @@
+<!--pages/goods/goods.wxml-->
+<view class="container">
+  <!-- 商品图片轮播 -->
+  <view class="goods-images">
+    <swiper class="images-swiper" indicator-dots="{{true}}" autoplay="{{false}}" duration="300">
+      <swiper-item wx:for="{{goodsDetail.images}}" wx:key="index">
+        <image src="{{item}}" mode="aspectFill" class="goods-image" bindtap="onImagePreview" data-index="{{index}}" />
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 商品基本信息 -->
+  <view class="goods-info card">
+    <view class="goods-header">
+      <text class="goods-name">{{goodsDetail.name}}</text>
+      <view class="goods-price">
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{goodsDetail.price}}</text>
+      </view>
+    </view>
+    
+    <view class="goods-meta">
+      <text class="stock-info">库存：{{goodsDetail.stock}}件</text>
+      <text class="sales-info">已售：{{goodsDetail.sales || 0}}件</text>
+    </view>
+    
+    <view class="goods-desc">
+      <text>{{goodsDetail.description}}</text>
+    </view>
+  </view>
+
+  <!-- 配送方式选择 -->
+  <view class="delivery-section card">
+    <view class="section-title">
+      <text>配送方式</text>
+    </view>
+    <view class="delivery-options">
+      <view class="delivery-option {{selectedDelivery === item ? 'active' : ''}}" 
+            wx:for="{{goodsDetail.deliveryTypes}}" 
+            wx:key="item"
+            bindtap="onDeliverySelect" 
+            data-type="{{item}}">
+        <view class="option-icon">{{deliveryConfig[item].icon}}</view>
+        <view class="option-info">
+          <text class="option-title">{{deliveryConfig[item].title}}</text>
+          <text class="option-desc">{{deliveryConfig[item].desc}}</text>
+        </view>
+        <view class="option-price">{{deliveryConfig[item].priceText}}</view>
+        <view class="option-check" wx:if="{{selectedDelivery === item}}">
+          <icon type="success" size="16" color="#07C160"></icon>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收货地址（快递时显示） -->
+  <view class="address-section card" wx:if="{{selectedDelivery === 'express'}}">
+    <view class="section-title">
+      <text>收货地址</text>
+      <text class="address-manage" bindtap="onAddressManage">管理地址</text>
+    </view>
+    <view class="address-info" wx:if="{{selectedAddress}}" bindtap="onAddressSelect">
+      <view class="address-detail">
+        <view class="address-name">{{selectedAddress.name}} {{selectedAddress.phone}}</view>
+        <view class="address-text">{{selectedAddress.province}}{{selectedAddress.city}}{{selectedAddress.district}}{{selectedAddress.detail}}</view>
+        <view class="address-tag" wx:if="{{selectedAddress.isDefault}}">默认</view>
+      </view>
+      <text class="address-arrow">></text>
+    </view>
+    <view class="address-empty" wx:else bindtap="onAddressSelect">
+      <view class="empty-icon">📍</view>
+      <text class="empty-text">请选择收货地址</text>
+      <text class="address-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 数量选择 -->
+  <view class="quantity-section card">
+    <view class="section-title">
+      <text>购买数量</text>
+    </view>
+    <view class="quantity-selector">
+      <button class="quantity-btn" bindtap="onQuantityChange" data-type="minus" disabled="{{quantity <= 1}}">-</button>
+      <input class="quantity-input" type="number" value="{{quantity}}" bindinput="onQuantityInput" />
+      <button class="quantity-btn" bindtap="onQuantityChange" data-type="plus" disabled="{{quantity >= goodsDetail.stock}}">+</button>
+    </view>
+  </view>
+
+  <!-- 商品详情 -->
+  <view class="goods-detail card">
+    <view class="section-title">
+      <text>商品详情</text>
+    </view>
+    <view class="detail-content">
+      <text>{{goodsDetail.detail || '暂无详细描述'}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 底部操作栏 -->
+<view class="bottom-actions">
+  <view class="action-left">
+    <button class="action-btn" bindtap="onAddToCart" disabled="{{!selectedDelivery || goodsDetail.stock <= 0}}">
+      <icon type="success" size="20" color="#07C160"></icon>
+      <text>加入购物车</text>
+    </button>
+  </view>
+  <view class="action-right">
+    <button class="buy-now-btn" bindtap="onBuyNow" disabled="{{!selectedDelivery || goodsDetail.stock <= 0}}">
+      {{goodsDetail.stock <= 0 ? '已售罄' : '立即购买'}}
+    </button>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading" wx:if="{{loading}}">
+  <text>加载中...</text>
+</view>
